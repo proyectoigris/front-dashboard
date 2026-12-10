@@ -3,7 +3,8 @@ import type { RangeKey } from '../lib/analytics';
 import type { AvatarState, PlantId, TreatmentId } from '../types/domain';
 
 /** Navegación por secciones: inicio (resumen) → detalle de cada sección. */
-export type TabKey = 'home' | 'environment' | 'soil' | 'plants' | 'alerts' | 'analysis';
+/** 'device': pestaña del agricultor con su dispositivo IGRISense. */
+export type TabKey = 'home' | 'environment' | 'soil' | 'plants' | 'alerts' | 'analysis' | 'device';
 
 /** Secciones de la vista de tratamiento (panel derecho). */
 export type ExplorerSection = 'history' | 'analysis' | 'microbiome' | 'proteins' | 'biology';

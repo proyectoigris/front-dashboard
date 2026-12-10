@@ -9,16 +9,18 @@ import { lazy, Suspense, useState } from 'react';
 import { TREATMENTS, TREATMENT_IDS } from '../../config/experiment';
 import { useSnapshot } from '../../store/igrisStore';
 import { useUi } from '../../state/ui';
-import { useIsMobile } from '../../state/useIsMobile';
 import { Segmented } from '../common/primitives';
 import { ModelBoundary } from '../three/FittedModel';
 import type { BioZone, TagKind } from './PlantScene';
 import { sceneDataFor } from './useSceneData';
+import { IconAnalysis, IgrisButton } from '../common/IgrisButton';
+import { FieldDevicesButton } from '../field/FieldDevices';
+import { usePlantSpecies } from '../../state/species';
 
 const PlantScene = lazy(() => import('./PlantScene'));
 
 /** Logo original de IGRIS (public/igris/logo.png). Si aún no está, se muestra el nombre. */
-function Logo({ className = 'h-24' }: { className?: string }) {
+function Logo() {
   const [missing, setMissing] = useState(false);
   if (missing)
     return (
@@ -39,18 +41,16 @@ function Logo({ className = 'h-24' }: { className?: string }) {
         if (!img.src.endsWith('/igris/logo.png')) img.src = '/igris/logo.png';
         else setMissing(true);
       }}
-      className={`${className} w-auto object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]`}
+      className="h-24 w-auto object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
     />
   );
 }
 
 export function PlantStage() {
+  const species = usePlantSpecies();
   const s = useSnapshot();
   const ui = useUi();
-  const mobile = useIsMobile();
-  // Escritorio con panel abierto: columna ordenada. Móvil con panel abierto: franja superior mínima.
-  const compact = ui.panelOpen && !mobile;
-  const mini = ui.panelOpen && mobile;
+  const compact = ui.panelOpen;
   const tr = ui.treatment;
   const t = TREATMENTS[tr];
   const plant = ui.selectedPlant && s.plantById.get(ui.selectedPlant)?.treatmentId === tr ? ui.selectedPlant : null;
@@ -73,17 +73,12 @@ export function PlantStage() {
 
   const header = (
     <>
-      <header
-        className={`${compact ? 'relative shrink-0' : 'pointer-events-none absolute inset-x-0 top-0 z-10'} flex items-start justify-between ${
-          mobile ? (mini ? 'gap-2 px-3 pt-2' : 'gap-3 px-3 pt-3') : 'gap-4 px-6 pt-5'
-        }`}
-      >
+      <header className={`${compact ? 'relative shrink-0' : 'pointer-events-none absolute inset-x-0 top-0 z-10'} flex items-start justify-between gap-4 px-6 pt-5`}>
         <div className="pointer-events-auto">
-          <Logo className={mini ? 'h-9' : mobile ? 'h-14' : 'h-24'} />
+          <Logo />
         </div>
         <div className="pointer-events-auto">
           <Segmented
-            size={mobile ? 'sm' : 'md'}
             value={tr}
             onChange={(id) => {
               ui.setTreatment(id);
@@ -101,34 +96,30 @@ export function PlantStage() {
           />
         </div>
       </header>
-      {!mini && (
-        <div className={`${compact ? 'relative shrink-0 pt-3' : `pointer-events-none absolute left-0 z-10 ${mobile ? 'top-[76px]' : 'top-[128px]'}`} ${mobile ? 'px-3' : 'px-6'}`}>
-          <p className="text-sm font-medium text-white">
-            {tr} · {t.label}
-          </p>
-          <p className="text-xs text-white/85">{plant ? `Planta ${plant}` : 'Media del tratamiento'} · datos en vivo</p>
-        </div>
-      )}
+      <div className={`${compact ? 'relative shrink-0 pt-3' : 'pointer-events-none absolute top-[128px] left-0 z-10'} px-6`}>
+        <p className="text-sm font-medium text-white">
+          {tr} · {t.label}
+        </p>
+        <p className="text-xs text-white/85">{plant ? `Planta ${plant}` : 'Media del tratamiento'} · datos en vivo</p>
+      </div>
     </>
   );
 
   const analysisButton = (
-    <button
+    <IgrisButton
       onClick={() => {
         ui.setExplorerOpen(false);
         ui.setTab('analysis');
       }}
       aria-label="Análisis IGRIS"
       aria-pressed={ui.tab === 'analysis' && !ui.explorerOpen}
-      className={`dock-btn pointer-events-auto ${mobile ? 'dock-btn-sm' : ''}`}
-    >
-      <span className="dock-ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />
-        </svg>
-      </span>
-      <span className="dock-opt">{mobile ? 'Análisis' : 'Análisis IGRIS'}</span>
-    </button>
+      active={ui.tab === 'analysis' && !ui.explorerOpen}
+      icon={<IconAnalysis />}
+      kicker="Análisis"
+      title="IGRIS"
+      size={compact ? 'md' : 'lg'}
+      className="pointer-events-auto"
+    />
   );
 
   return (
@@ -143,16 +134,22 @@ export function PlantStage() {
         {s.status === 'ready' && (
           <ModelBoundary fallback={<div className="grid h-full place-items-center text-sm text-white/85">No se pudo mostrar la planta 3D.</div>}>
             <Suspense fallback={<div className="grid h-full place-items-center text-sm text-white/85">Cargando planta 3D…</div>}>
-              <PlantScene data={sceneDataFor(s, tr, plant)} accent={t.color} sceneKey={`${tr}-${plant ?? 'mean'}`} zone={zone} onZone={openZone} onTag={openTag} compact={compact} mini={mini} />
+              <PlantScene data={sceneDataFor(s, tr, plant)} accent={t.color} sceneKey={`${tr}-${plant ?? 'mean'}`} zone={zone} onZone={openZone} onTag={openTag} compact={compact} species={species} />
             </Suspense>
           </ModelBoundary>
         )}
       </div>
 
       {compact ? (
-        <div className="flex shrink-0 justify-center px-6 pt-2 pb-5">{analysisButton}</div>
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 px-6 pt-2 pb-4">
+          {analysisButton}
+          <FieldDevicesButton compact />
+        </div>
       ) : (
-        <div className={`pointer-events-none absolute z-10 ${mobile ? 'bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-3' : 'bottom-5 left-6'}`}>{analysisButton}</div>
+        <div className="pointer-events-none absolute bottom-4 left-6 z-10 flex items-center gap-3">
+          {analysisButton}
+          <FieldDevicesButton />
+        </div>
       )}
     </aside>
   );

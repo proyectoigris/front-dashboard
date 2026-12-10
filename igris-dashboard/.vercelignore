@@ -6,3 +6,4 @@ dist
 # Credenciales locales creadas por 'vercel link'
 .env*
 .vercel
+respaldo

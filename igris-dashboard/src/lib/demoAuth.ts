@@ -5,16 +5,37 @@
  * el login debe verificarse en el servidor local (fase siguiente).
  */
 
-const ACCOUNTS: { user: string; passwordSha256: string; name: string }[] = [
-  { user: 'rodrigorodriguez', passwordSha256: '4bf0de9a8c0702a8a4a17558adc18280735e427f4d3e9e73548f0c25c19ba2ae', name: 'Rodrigo Rodríguez' },
+/** Qué ve cada cuenta: admin = dashboard completo + consola de administración;
+ *  farmer = solo su dispositivo de campo; viewer = el dashboard de la cámara (como el invitado). */
+export type Role = 'admin' | 'farmer' | 'viewer' | 'guest';
+
+export interface Session {
+  name: string;
+  role: Role;
+  /** Agricultor: el único dispositivo IGRISense que puede ver. */
+  deviceId?: string;
+}
+
+const ACCOUNTS: { user: string; passwordSha256: string; name: string; role: Role; deviceId?: string }[] = [
+  { user: 'rodrigorodriguez', passwordSha256: '4bf0de9a8c0702a8a4a17558adc18280735e427f4d3e9e73548f0c25c19ba2ae', name: 'Rodrigo Rodríguez', role: 'viewer' },
+  { user: 'adminrr', passwordSha256: '223e781527acd14b15c77fae54091c1c6cfd0e577dab0a8a9d88c551173373cf', name: 'AdminRR', role: 'admin' },
+  {
+    user: 'johnson y medina ltda',
+    passwordSha256: '74017a01bd7fbad28091b805dcaf2b51e47577972e6d04e2e3bd64caf9c8f04a',
+    name: 'Johnson y Medina Ltda',
+    role: 'farmer',
+    deviceId: 'IGS-FI01',
+  },
 ];
 
-/** Devuelve el nombre para mostrar si usuario y clave coinciden; si no, null. */
-export function checkLogin(user: string, password: string): string | null {
-  const u = user.trim().toLowerCase();
+export const GUEST_SESSION: Session = { name: 'Invitado', role: 'guest' };
+
+/** Devuelve la sesión si usuario y clave coinciden; si no, null. El usuario no distingue mayúsculas ni espacios de más. */
+export function checkLogin(user: string, password: string): Session | null {
+  const u = user.trim().replace(/\s+/g, ' ').toLowerCase();
   const hash = sha256Hex(password);
   const acc = ACCOUNTS.find((a) => a.user === u && a.passwordSha256 === hash);
-  return acc ? acc.name : null;
+  return acc ? { name: acc.name, role: acc.role, deviceId: acc.deviceId } : null;
 }
 
 /**

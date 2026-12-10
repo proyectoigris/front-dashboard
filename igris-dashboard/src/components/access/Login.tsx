@@ -3,7 +3,7 @@
  * en el navegador (lib/demoAuth.ts). La validación real se hará en el servidor local (fase siguiente).
  */
 import { useState, type FormEvent } from 'react';
-import { checkLogin } from '../../lib/demoAuth';
+import { checkLogin, type Session } from '../../lib/demoAuth';
 
 /** Difumina los bordes del video para que no se note el rectángulo. */
 const MASK = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)';
@@ -29,7 +29,7 @@ export function GuestButton({ onClick, onDark = false }: { onClick: () => void; 
   );
 }
 
-export function Login({ onBack, onEnter, onGuest }: { onBack: () => void; onEnter: (user: string) => void; onGuest: () => void }) {
+export function Login({ onBack, onEnter, onGuest }: { onBack: () => void; onEnter: (session: Session) => void; onGuest: () => void }) {
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
@@ -42,52 +42,30 @@ export function Login({ onBack, onEnter, onGuest }: { onBack: () => void; onEnte
       return;
     }
     // La clave no se guarda ni se envía a ningún lado: solo se compara su huella SHA-256.
-    const name = checkLogin(user, pass);
+    const session = checkLogin(user, pass);
     setPass('');
-    if (!name) {
+    if (!session) {
       setError('Usuario o clave incorrectos.');
       return;
     }
-    onEnter(name);
+    onEnter(session);
   };
 
   return (
     <div
-      className="grid h-full overflow-y-auto md:grid-cols-[1fr_1.1fr]"
-      // Con video: fondo del mismo gris claro del video (más claro al centro, como su viñeta), para que se vea continuo.
-      style={videoOk ? { background: 'radial-gradient(ellipse 60% 70% at 26% 50%, #f1f1ef 0%, #ebebe6 55%, #e3e4dd 100%)' } : undefined}
+      className="relative grid h-full overflow-y-auto md:grid-cols-[1.2fr_1fr]"
+      // Con video: fondo del mismo gris claro del video (más claro donde está el personaje), para que se vea continuo.
+      style={videoOk ? { background: 'radial-gradient(ellipse 60% 70% at 72% 50%, #f1f1ef 0%, #ebebe6 55%, #e3e4dd 100%)' } : undefined}
     >
-      {/* Lado izquierdo: identidad */}
-      <div className="relative hidden flex-col justify-between overflow-hidden p-10 md:flex">
-        <button onClick={onBack} className={`flex h-10 w-fit items-center gap-2 rounded-full px-3 text-sm ${videoOk ? 'text-ink-2 ring-1 ring-black/15 hover:bg-black/5' : 'text-white/80 ring-1 ring-white/25 hover:bg-white/10'}`}>
-          ‹ Volver al inicio
-        </button>
-        <div className="relative grid place-items-center">
-          {!videoOk && <div className="absolute h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(166,224,122,0.35),transparent_70%)]" />}
-          {/* Video en loop (public/igris/login.mp4). Si no existe o no se puede reproducir, se muestra el personaje. */}
-          {videoOk ? (
-            <video
-              src="/igris/login.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              aria-hidden
-              onError={() => setVideoOk(false)}
-              // Bordes difuminados: el video se funde con el fondo, sin marco.
-              style={{ maskImage: MASK, WebkitMaskImage: MASK }}
-              className="relative max-h-[80vh] w-full max-w-[760px] object-cover"
-            />
-          ) : (
-            <img src="/igris/igris.png" alt="" draggable={false} className="anim-float relative max-h-[340px] w-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.4)]" />
-          )}
-        </div>
-        <p className={`max-w-sm text-sm ${videoOk ? 'text-ink-2' : 'text-white/75'}`}>Monitoreo de suelo, ambiente y biología de tus plantas, en vivo y en un solo lugar.</p>
-      </div>
+      <button
+        onClick={onBack}
+        className={`absolute top-10 left-10 z-10 hidden h-10 w-fit items-center gap-2 rounded-full px-3 text-sm md:flex ${videoOk ? 'text-ink-2 ring-1 ring-black/15 hover:bg-black/5' : 'text-white/80 ring-1 ring-white/25 hover:bg-white/10'}`}
+      >
+        ‹ Volver al inicio
+      </button>
 
-      {/* Lado derecho: formulario */}
-      <div className="grid place-items-center p-6">
+      {/* Formulario: al centro, un poco hacia la izquierda (el personaje del video lo mira desde la derecha). */}
+      <div className="grid place-items-center p-6 md:justify-items-end md:pr-4">
         <form onSubmit={submit} className={`w-full max-w-md rounded-3xl bg-white p-8 ${videoOk ? 'shadow-[0_10px_40px_rgba(15,36,26,0.12)] ring-1 ring-black/5' : 'shadow-2xl'}`}>
           <button type="button" onClick={onBack} className="mb-4 text-sm text-ink-3 hover:text-ink md:hidden">
             ‹ Volver al inicio
@@ -145,6 +123,31 @@ export function Login({ onBack, onEnter, onGuest }: { onBack: () => void; onEnte
             <b>Versión de concepto:</b> los datos del dashboard son simulados. La verificación de la clave se hará en el servidor en una próxima versión.
           </p>
         </form>
+      </div>
+
+      {/* Video del personaje, a la derecha */}
+      <div className="relative hidden items-center justify-start overflow-hidden py-10 pr-10 md:flex">
+        <div className="relative grid place-items-center">
+          {!videoOk && <div className="absolute h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(166,224,122,0.35),transparent_70%)]" />}
+          {/* Video en loop (public/igris/login.mp4). Si no existe o no se puede reproducir, se muestra el personaje. */}
+          {videoOk ? (
+            <video
+              src="/igris/login.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              aria-hidden
+              onError={() => setVideoOk(false)}
+              // Bordes difuminados: el video se funde con el fondo, sin marco.
+              style={{ maskImage: MASK, WebkitMaskImage: MASK }}
+              className="relative max-h-[80vh] w-full max-w-[760px] object-cover"
+            />
+          ) : (
+            <img src="/igris/igris.png" alt="" draggable={false} className="anim-float relative max-h-[340px] w-auto drop-shadow-[0_20px_40px_rgba(0,0,0,0.4)]" />
+          )}
+        </div>
       </div>
     </div>
   );

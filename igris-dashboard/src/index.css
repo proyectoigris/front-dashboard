@@ -44,58 +44,6 @@ body,
 #root {
   height: 100%;
 }
-/* Móvil: alto visible real (sin la barra del navegador). */
-@supports (height: 100dvh) {
-  #root {
-    height: 100dvh;
-  }
-}
-
-/*
- * Diseño apilado (móvil / tablet vertical, clase .m-flow): el panel de datos va bajo la planta
- * y su contenido hace scroll vertical. Las vistas de escritorio llenan el alto disponible;
- * aquí toman el alto de su contenido.
- */
-.m-flow > * {
-  height: auto;
-}
-.m-flow [class*="grid-cols-["] {
-  height: auto;
-}
-/* Gráficos que antes tomaban el alto sobrante: altura fija legible. */
-.m-flow .recharts-responsive-container {
-  min-height: 260px;
-}
-.m-flow header {
-  flex-wrap: wrap;
-}
-
-/* Teléfonos (< 768 px): las columnas laterales fijas se apilan. */
-@media (max-width: 767px) {
-  .m-flow [class*="grid-cols-["] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .m-flow .grid-cols-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* Etiquetas y botones de la escena 3D más compactos. */
-  .tag-pill {
-    height: 24px;
-    padding: 0 7px;
-    gap: 4px;
-    font-size: 10.5px;
-  }
-  .tag-dot {
-    width: 6px;
-    height: 6px;
-  }
-  .zone-btn {
-    min-height: 32px;
-    padding: 0 10px;
-    gap: 6px;
-    font-size: 11.5px;
-  }
-}
 
 body {
   margin: 0;
@@ -267,101 +215,110 @@ textarea {
   color: rgba(255, 255, 255, 0.75);
 }
 
-/*
- * Botones de acción sobre la escena (Análisis, BotanIA, Ver datos): pastilla de vidrio oscuro,
- * borde fino y un ícono. Sobrios, legibles sobre cualquier fondo y con el mismo lenguaje que
- * "Ver solo la planta" / "Salir".
- */
-@layer components {
-.dock-btn {
+/* Botones ilustrados (imágenes PNG con Plantbot): sombra, leve aumento al pasar y al presionar. */
+/* Botón principal de IGRIS (components/common/IgrisButton.tsx). Degradado de la marca, sobrio. */
+.igris-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px 0 8px;
+  gap: 12px;
+  height: 56px;
+  padding: 0 22px 0 7px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(9, 30, 22, 0.55);
+  background: linear-gradient(100deg, var(--color-lime) 0%, var(--color-emerald) 55%, var(--color-turquoise) 100%);
   color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
   cursor: pointer;
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(15, 36, 26, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
-.dock-btn:hover {
-  background: rgba(9, 30, 22, 0.72);
-  border-color: rgba(255, 255, 255, 0.36);
+.igris-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 10px 24px rgba(15, 36, 26, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
-.dock-btn:active {
-  transform: scale(0.97);
+.igris-btn:active {
+  transform: translateY(0) scale(0.98);
 }
-.dock-btn:focus-visible {
-  outline: 2px solid var(--color-turquoise);
-  outline-offset: 2px;
+.igris-btn:focus-visible {
+  outline: 3px solid rgba(8, 161, 186, 0.55);
+  outline-offset: 3px;
 }
-.dock-btn[aria-pressed="true"] {
-  border-color: rgba(166, 224, 122, 0.75);
-  background: rgba(60, 110, 24, 0.6);
+.igris-btn-active {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 0 6px rgba(116, 180, 59, 0.55), 0 6px 18px rgba(15, 36, 26, 0.28);
 }
-/* Círculo del ícono: tinte suave con los colores del logo. */
-.dock-ico {
-  position: relative;
+.igris-btn-icon {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
   flex-shrink: 0;
+  width: 42px;
+  height: 42px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(116, 180, 59, 0.35), rgba(8, 161, 186, 0.35));
-  color: #e9f7dc;
+  background: #fff;
+  color: var(--color-emerald);
+  box-shadow: 0 1px 3px rgba(15, 36, 26, 0.2);
 }
-.dock-ico svg {
-  width: 16px;
-  height: 16px;
+.igris-btn-icon svg {
+  width: 22px;
+  height: 22px;
 }
-/* Variante compacta (móvil). */
-.dock-btn-sm {
+.igris-btn-icon img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.igris-btn-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  text-align: left;
+  white-space: nowrap;
+}
+.igris-btn-kicker {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+}
+.igris-btn-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+/* Hoja de la marca, discreta, en el borde derecho. */
+.igris-btn-leaf {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  width: 38px;
   height: 38px;
-  gap: 6px;
-  padding: 0 13px 0 6px;
-  font-size: 13px;
+  fill: #fff;
+  opacity: 0.16;
+  pointer-events: none;
 }
-.dock-btn-sm .dock-ico {
+.igris-btn-text {
+  padding-right: 8px;
+}
+.igris-btn-lg {
+  height: 64px;
+  padding-right: 26px;
+}
+.igris-btn-lg .igris-btn-icon {
+  width: 50px;
+  height: 50px;
+}
+.igris-btn-lg .igris-btn-icon svg {
   width: 26px;
   height: 26px;
 }
-/* Solo ícono (p. ej. BotanIA en móvil con el panel abierto). */
-.dock-btn-icon {
-  padding: 0 5px;
+.igris-btn-lg .igris-btn-icon img {
+  width: 48px;
+  height: 48px;
 }
-/* Pestaña "Ver datos" pegada al borde derecho (escritorio): no se cruza con la planta. */
-.edge-tab {
-  flex-direction: column;
-  height: auto;
-  gap: 10px;
-  padding: 14px 8px;
-  border-right: 0;
-  border-radius: 16px 0 0 16px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-}
-.edge-tab .edge-label {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-/* Teléfonos muy angostos: los botones inferiores quedan solo con su ícono. */
-@media (max-width: 359px) {
-  .dock-btn-sm .dock-opt {
-    display: none;
-  }
-  .dock-btn-sm {
-    padding-right: 6px;
-  }
-}
+.igris-btn-lg .igris-btn-title {
+  font-size: 19px;
 }
 
 /* Botones de zona en la planta 3D (raíces / hojas). Tamaño táctil. */
@@ -424,4 +381,159 @@ textarea {
 }
 .recharts-tooltip-wrapper {
   outline: none;
+}
+
+/* ── Red IGRISense (components/field/FieldDevices.tsx) ── */
+.field-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 18px 0 10px;
+  border-radius: 16px;
+  background: rgba(6, 20, 15, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.field-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(6, 20, 15, 0.7);
+  border-color: rgba(166, 224, 122, 0.6);
+}
+.field-btn:active {
+  transform: scale(0.98);
+}
+.field-btn-logo {
+  height: 38px;
+  width: auto;
+}
+.field-btn-compact {
+  height: 50px;
+}
+.field-btn-compact .field-btn-logo {
+  height: 32px;
+}
+.field-sheet {
+  animation: field-in 0.25s ease-out;
+}
+@keyframes field-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.field-card {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.field-card-off {
+  opacity: 0.72;
+}
+.field-card-off:hover {
+  opacity: 0.9;
+}
+.field-card-on {
+  border: 1.5px solid var(--color-lime);
+  box-shadow: 0 0 0 4px rgba(116, 180, 59, 0.15), 0 4px 14px rgba(15, 36, 26, 0.12);
+}
+.field-card-on:hover {
+  transform: translateY(-1px);
+}
+.field-card-active {
+  background: linear-gradient(135deg, rgba(116, 180, 59, 0.1), rgba(8, 161, 186, 0.08));
+}
+.field-flow {
+  overflow: hidden;
+}
+.field-flow-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: var(--color-turquoise);
+  box-shadow: 0 0 6px rgba(8, 161, 186, 0.8);
+  animation: field-flow 1.8s linear infinite;
+}
+@keyframes field-flow {
+  from {
+    left: -8px;
+  }
+  to {
+    left: 100%;
+  }
+}
+.field-pkt-new {
+  animation: field-pkt 0.6s ease-out;
+}
+@keyframes field-pkt {
+  from {
+    background: rgba(116, 180, 59, 0.45);
+  }
+}
+
+/* ── Consola de administración (components/admin/AdminConsole.tsx) ── */
+.admin-tab {
+  height: 46px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--color-ink-3);
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.admin-tab:hover {
+  color: var(--color-ink);
+}
+.admin-tab-on {
+  color: var(--color-ink);
+  font-weight: 600;
+  border-bottom-color: var(--color-emerald);
+}
+.admin-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-ink-3);
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+.admin-table td {
+  padding: 10px;
+  color: var(--color-ink-2);
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+.admin-table tbody tr {
+  cursor: pointer;
+}
+.admin-table tbody tr:hover td {
+  background: var(--color-panel-2);
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ── Vista del agricultor (components/farmer/FarmerView.tsx) ── */
+.farmer-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+.farmer-dl dt {
+  color: var(--color-ink-3);
+}
+.farmer-dl dd {
+  color: var(--color-ink);
 }

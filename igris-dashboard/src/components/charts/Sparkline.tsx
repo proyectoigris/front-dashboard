@@ -66,7 +66,7 @@ export function AlertRing({ alerts, sensorsOk, sensorsAlert }: { alerts: number;
   const gap = total > 1 ? 1.2 : 0;
   const seg = C / total;
   return (
-    <div className="flex h-full items-center gap-4">
+    <div className="flex h-full items-center gap-3">
       <svg viewBox="0 0 100 100" className="aspect-square h-full max-h-[96px] shrink-0 -rotate-90">
         {Array.from({ length: total }, (_, i) => (
           <circle
@@ -86,13 +86,13 @@ export function AlertRing({ alerts, sensorsOk, sensorsAlert }: { alerts: number;
           {alerts}
         </text>
       </svg>
-      <div className="min-w-0 text-xs leading-relaxed">
+      <div className="hidden min-w-0 text-xs leading-relaxed whitespace-nowrap @[12rem]:block" title={`${sensorsOk} sensores sin alerta · ${sensorsAlert} con alerta`}>
         <div className="flex items-center gap-2 text-ink-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#38a66b]" />
-          {sensorsOk} sensores bien
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#38a66b]" />
+          {sensorsOk} bien
         </div>
         <div className="flex items-center gap-2 text-ink-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#d03b3b]" />
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#d03b3b]" />
           {sensorsAlert} con alerta
         </div>
       </div>

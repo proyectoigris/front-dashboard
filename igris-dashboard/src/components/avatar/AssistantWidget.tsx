@@ -8,8 +8,8 @@ import { assistant, type AssistantAction } from '../../services/assistant';
 import { listen, speak, speechInputSupported, speechOutputSupported, stopSpeaking } from '../../services/speech';
 import { igrisStore, useSnapshot } from '../../store/igrisStore';
 import { useUi } from '../../state/ui';
-import { useIsMobile } from '../../state/useIsMobile';
 import type { AvatarState } from '../../types/domain';
+import { IconBotania, IgrisButton } from '../common/IgrisButton';
 
 const AVATAR_SOURCES = ['/igris/igris.png', '/igris.png'];
 
@@ -56,9 +56,6 @@ export function AssistantWidget({ onAction }: { onAction: (a: AssistantAction) =
   const ui = useUi();
   const s = useSnapshot();
   const [open, setOpen] = useState(false);
-  // Diseño apilado (móvil / tablet vertical): botón compacto.
-  const stacked = useIsMobile();
-  const iconOnly = stacked && ui.panelOpen;
   const [msgs, setMsgs] = useState<Msg[]>([
     { id: 'hello', role: 'igris', text: 'Hola, soy IGRIS. Pregúntame por la cámara, una planta o un tratamiento. Puedes escribir o tocar el micrófono.' },
   ]);
@@ -134,7 +131,7 @@ export function AssistantWidget({ onAction }: { onAction: (a: AssistantAction) =
   return (
     <>
       {open && (
-        <section className="fixed inset-x-2 bottom-2 z-50 flex h-[min(560px,calc(100dvh-1rem))] flex-col md:inset-x-auto md:right-4 md:bottom-3 md:h-[min(470px,calc(100vh-90px))] md:w-[460px] overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5">
+        <section className="fixed right-4 bottom-3 z-50 flex h-[min(470px,calc(100vh-90px))] w-[460px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5">
           {/* Cabecera con el degradado del logo */}
           <header className="flex shrink-0 items-center gap-3 bg-gradient-to-r from-[#74b43b] via-[#08a1ba] to-[#0085de] px-4 py-3 text-white">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-white/95">
@@ -224,23 +221,26 @@ export function AssistantWidget({ onAction }: { onAction: (a: AssistantAction) =
       )}
 
 
-      {/* Botón de BotanIA: pastilla sobria abajo a la derecha. El punto indica el estado (escuchando, hablando…).
-          En móvil con el panel abierto queda solo el ícono para no tapar la barra inferior. */}
-      <button
+      {/* Botón de IGRIS: vive en la barra inferior (no flota sobre los datos). */}
+      <div className="relative">
+      <IgrisButton
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? 'Cerrar chat con BotanIA' : 'Abrir chat con BotanIA'}
-        aria-pressed={open}
-        className={`dock-btn ${stacked ? 'dock-btn-sm' : ''} ${iconOnly ? 'dock-btn-icon' : ''}`}
-      >
-        <span className="dock-ico overflow-visible bg-white/90">
-          <AvatarImg className="h-[85%] w-[85%]" />
+        aria-label={open ? 'Cerrar chat con IGRIS' : 'Abrir chat con IGRIS'}
+        active={open}
+        icon={<IconBotania />}
+        kicker="Habla con"
+        title="BotanIA"
+      />
+        {/* Estado de IGRIS (escuchando, hablando…) o chat abierto: etiqueta pequeña sobre el botón. */}
+        {(open || state !== 'idle') && (
           <span
-            className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#10261b] ${state === 'listening' || state === 'alert' ? 'anim-blink' : ''}`}
-            style={{ background: STATE_COLOR[state] }}
-          />
-        </span>
-        {!iconOnly && <span className="dock-opt">{state !== 'idle' ? STATE_LABEL[state] : stacked ? 'BotanIA' : 'Habla con BotanIA'}</span>}
-      </button>
+            className="absolute top-1/2 right-full mr-2 -translate-y-1/2 flex h-6 items-center gap-1.5 rounded-full bg-white px-2.5 text-[11px] font-semibold text-ink shadow"
+          >
+            <span className={`h-2 w-2 rounded-full ${state === 'listening' || state === 'alert' ? 'anim-blink' : ''}`} style={{ background: STATE_COLOR[state] }} />
+            {state === 'idle' ? 'Cerrar chat' : STATE_LABEL[state]}
+          </span>
+        )}
+      </div>
     </>
   );
 }

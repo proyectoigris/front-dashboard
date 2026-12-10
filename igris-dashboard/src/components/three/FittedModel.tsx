@@ -11,6 +11,7 @@ export function FittedModel({
   height,
   rotation = NO_ROTATION,
   groundAtOrigin = false,
+  groundY = 0,
   maxWidth,
   maxBelow,
   lean,
@@ -35,6 +36,8 @@ export function FittedModel({
   rotation?: [number, number, number];
   /** El origen del modelo es el nivel del suelo (lo que queda bajo y = 0 son raíces): `height` mide solo la parte aérea. */
   groundAtOrigin?: boolean;
+  /** Con groundAtOrigin: altura del suelo en el modelo (ya rotado), si no está en su origen. */
+  groundY?: number;
 }) {
   const { scene } = useGLTF(url);
   const key = [rotation, lean ?? [], pivotXZ ?? []].map((a) => a.join(',')).join('|');
@@ -50,20 +53,25 @@ export function FittedModel({
     root.add(leanX);
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root);
+    // Suelo fuera del origen: se mide todo respecto de esa altura.
+    if (groundAtOrigin && groundY) {
+      box.min.y -= groundY;
+      box.max.y -= groundY;
+    }
     const size = box.getSize(new THREE.Vector3());
     let s = height / ((groundAtOrigin ? box.max.y : size.y) || 1);
     if (maxWidth) s = Math.min(s, maxWidth / Math.max(size.x, size.z));
     if (groundAtOrigin && maxBelow && box.min.y < 0) s = Math.min(s, maxBelow / -box.min.y);
     const center = box.getCenter(new THREE.Vector3());
     const [cx, cz] = pivotXZ ?? [center.x, center.z];
-    const y = groundAtOrigin ? 0 : -box.min.y * s;
+    const y = groundAtOrigin ? -groundY * s : -box.min.y * s;
     const bounds: ModelBounds = {
       minY: groundAtOrigin ? box.min.y * s : 0,
       maxY: groundAtOrigin ? box.max.y * s : size.y * s,
       halfWidth: Math.max(Math.abs(box.min.x - cx), Math.abs(box.max.x - cx), Math.abs(box.min.z - cz), Math.abs(box.max.z - cz)) * s,
     };
     return { object: root, scale: s, offset: new THREE.Vector3(-cx * s, y, -cz * s), bounds };
-  }, [scene, height, key, groundAtOrigin, maxWidth, maxBelow]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scene, height, key, groundAtOrigin, groundY, maxWidth, maxBelow]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     onBounds?.(bounds);
@@ -110,4 +118,5 @@ export async function modelAvailable(url: string): Promise<boolean> {
 export const MODEL_URLS = {
   igris: '/models/igris.glb',
   tomato: '/models/tomate.glb',
+  vine: '/models/vid.glb',
 };
